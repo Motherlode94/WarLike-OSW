@@ -67,6 +67,7 @@ public partial class MainWindow : Window
         Add("Fichiers", "Ctrl+E", () => new FileWindow { Owner=this }.Show());
         Add("Sessions", "Espaces de travail", () => new SessionWindow(services.Concat(installed), Open) { Owner=this }.Show());
         Add("Applications", "Ctrl+L", () => new ServiceWindow(services) { Owner=this }.Show());
+        Add("Logiciels", "Inventaire et distribution", () => new SoftwareWindow { Owner=this }.Show());
         Add("Mises à jour", "Ctrl+U", () => new UpdateWindow { Owner=this }.Show());
         if (grid.Children.OfType<StackPanel>().FirstOrDefault(p=>Grid.GetRow(p)==1) is { } intro)
             intro.Children.Add(bar);
