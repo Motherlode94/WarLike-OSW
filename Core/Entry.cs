@@ -10,4 +10,16 @@ public sealed record EntryView(Entry Entry, bool IsFavorite)
     public string Description => Entry.Description;
     public string Target => Entry.Target;
     public string Star => IsFavorite ? "★" : "";
+
+    /// <summary>Lettre affichée quand l'élément n'a pas d'icône (« WarLike Hub » donne « H »).</summary>
+    public string Initial
+    {
+        get
+        {
+            string distinctive = Name.Replace("WarLike", "", StringComparison.OrdinalIgnoreCase);
+            foreach (char c in distinctive + Name)
+                if (char.IsLetterOrDigit(c)) return char.ToUpperInvariant(c).ToString();
+            return "•";
+        }
+    }
 }

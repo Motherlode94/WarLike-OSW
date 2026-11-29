@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WarLike OSW — ton espace WarLike sur Windows</title>
+<meta name="description" content="WarLike OSW réunit les services WarLike et tes applications Windows dans une seule fenêtre : recherche, favoris, récents et raccourcis clavier.">
+<meta name="theme-color" content="#17211B">
+<link rel="icon" type="image/png" href="Assets/osw.png">
+<style>
+  :root {
+    --fond: #17211B; --panneau: #233027; --bouton: #37463D; --bord: #596A5C;
+    --texte: #F8FBF1; --doux: #D4DCCA; --discret: #8FA093; --kaki: #C5C5A9;
+    --menthe: #83BBA6; --or: #E8C66A;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--fond); color: var(--texte);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--menthe); }
+  a:focus-visible, .bouton:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+  .page { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header.barre { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .marque { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .12em; color: var(--kaki); }
+  .marque img { width: 34px; height: 34px; }
+  .barre nav a { color: var(--doux); text-decoration: none; margin-left: 20px; }
+  .barre nav a:hover { color: var(--texte); text-decoration: underline; }
+
+  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.08; margin: 0 0 18px; letter-spacing: -.01em; }
+  h1 span { color: var(--or); }
+  .accroche { color: var(--doux); font-size: 1.12rem; margin: 0 0 28px; max-width: 34em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .bouton {
+    display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 700;
+    text-decoration: none; background: var(--bouton); color: var(--texte); border: 1px solid var(--bord);
+  }
+  .bouton:hover { background: #445649; }
+  .bouton.principal { background: var(--or); color: #1b1707; border-color: var(--or); }
+  .bouton.principal:hover { background: #f1d27e; }
+  .note { color: var(--discret); font-size: .92rem; margin-top: 14px; }
+
+  /* Aperçu de la fenêtre, dessiné en CSS */
+  .fenetre { background: #0f1612; border: 1px solid var(--bord); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  .titre-fenetre { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #1d2921; color: var(--doux); font-size: .8rem; }
+  .titre-fenetre img { width: 16px; height: 16px; }
+  .ecran { background: var(--fond); padding: 18px; }
+  .ecran .entete { color: var(--kaki); font-weight: 700; font-size: .78rem; letter-spacing: .1em; }
+  .ecran .grand { font-size: 1.35rem; font-weight: 700; margin: 10px 0 12px; }
+  .champ { background: var(--panneau); border: 1px solid var(--bord); border-radius: 4px; padding: 8px 10px; color: var(--texte); font-size: .85rem; }
+  .champ b { font-weight: 400; border-right: 1px solid #fff; padding-right: 1px; }
+  .recents { display: flex; gap: 6px; margin: 10px 0; align-items: center; font-size: .72rem; color: var(--kaki); font-weight: 700; }
+  .recents span { background: var(--bouton); color: #fff; padding: 5px 9px; font-weight: 400; }
+  .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .colonnes > div { min-width: 0; }
+  .colonnes h3 { margin: 4px 0 6px; font-size: .68rem; color: var(--kaki); letter-spacing: .06em; }
+  .liste { background: var(--panneau); padding: 4px; min-height: 150px; }
+  .ligne { display: flex; align-items: center; gap: 8px; padding: 6px; font-size: .8rem; }
+  .ligne.choisie { background: #2f5d8a; }
+  .pastille { flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--bouton); color: var(--kaki); font-weight: 700; display: grid; place-items: center; font-size: .75rem; }
+  .ligne div { flex: 1; min-width: 0; }
+  .ligne strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ligne small { color: var(--doux); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .etoile { color: var(--or); }
+
+  section { padding: 56px 0; border-top: 1px solid #25332a; }
+  h2 { font-size: 1.7rem; margin: 0 0 8px; }
+  .chapeau { color: var(--doux); margin: 0 0 28px; max-width: 46em; }
+  .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .carte { background: var(--panneau); border: 1px solid #2f3f34; border-radius: 12px; padding: 20px; }
+  .carte h3 { margin: 0 0 6px; font-size: 1.08rem; color: var(--texte); }
+  .carte p { margin: 0; color: var(--doux); }
+  .carte .signe { color: var(--or); font-size: 1.3rem; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--panneau); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 12px 18px; border-bottom: 1px solid #2f3f34; }
+  th { color: var(--kaki); font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+  kbd {
+    display: inline-block; background: var(--fond); border: 1px solid var(--bord); border-bottom-width: 3px;
+    border-radius: 6px; padding: 1px 8px; font: 600 .88rem/1.5 "Cascadia Mono", Consolas, monospace; color: var(--texte);
+  }
+  ol.etapes { margin: 0; padding-left: 1.3em; color: var(--doux); }
+  ol.etapes li { margin-bottom: 10px; }
+  ol.etapes strong { color: var(--texte); }
+  code { background: var(--panneau); padding: 2px 6px; border-radius: 5px; font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+  .encadre { background: #214338; border: 1px solid var(--menthe); border-radius: 12px; padding: 16px 20px; color: #D9F1E5; margin-top: 24px; }
+  footer { border-top: 1px solid #25332a; padding: 28px 0 44px; color: var(--discret); font-size: .92rem; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 24px; }
+    .barre nav a:not(.garde) { display: none; }
+  }
+  @media (max-width: 480px) { .colonnes { grid-template-columns: 1fr; } .liste { min-height: 0; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="barre">
+    <div class="marque"><img src="Assets/osw.png" alt="">WARLIKE / OSW</div>
+    <nav aria-label="Navigation">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#raccourcis">Raccourcis</a>
+      <a href="#installer">Installer</a>
+      <a class="garde" href="https://github.com/Motherlode94/WarLike-OSW">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Ton espace WarLike, <span>sur Windows</span>.</h1>
+        <p class="accroche">WarLike OSW réunit les services WarLike et tes applications Windows dans une seule fenêtre. Tu cherches, tu appuies sur Entrée, c'est ouvert.</p>
+        <div class="actions">
+          <a class="bouton principal" href="https://github.com/Motherlode94/WarLike-OSW/releases">Télécharger pour Windows</a>
+          <a class="bouton" href="https://github.com/Motherlode94/WarLike-OSW">Voir le code</a>
+        </div>
+        <p class="note">Windows 10 ou 11, 64 bits. Gratuit, code ouvert.</p>
+      </div>
+
+      <div class="fenetre" role="img" aria-label="Aperçu de WarLike OSW : un champ de recherche, les éléments récents, la liste des services WarLike et la liste des applications Windows.">
+        <div class="titre-fenetre"><img src="Assets/osw.png" alt="">WarLike OSW</div>
+        <div class="ecran" aria-hidden="true">
+          <div class="entete">WARLIKE / OSW</div>
+          <div class="grand">Ton espace WarLike</div>
+          <div class="champ">stud<b></b></div>
+          <div class="recents">RÉCENTS <span>WarLike Hub</span><span>Bloc-notes</span></div>
+          <div class="colonnes">
+            <div>
+              <h3>SERVICES WARLIKE · 2</h3>
+              <div class="liste">
+                <div class="ligne choisie"><span class="pastille">S</span><div><strong>WarLike Studio</strong><small>Production musicale</small></div><span class="etoile">★</span></div>
+                <div class="ligne"><span class="pastille">R</span><div><strong>WarLike Rig Studio</strong><small>Lien personnel</small></div></div>
+              </div>
+            </div>
+            <div>
+              <h3>APPLICATIONS WINDOWS · 2</h3>
+              <div class="liste">
+                <div class="ligne"><span class="pastille">P</span><div><strong>Studio Photo</strong><small>Application Windows</small></div></div>
+                <div class="ligne"><span class="pastille">S</span><div><strong>Studio Son</strong><small>Application Windows</small></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="fonctions">
+      <h2>Ce que fait OSW</h2>
+      <p class="chapeau">Une application Windows légère, qui s'ajoute à Windows sans rien remplacer. Les services web s'ouvrent dans ton navigateur.</p>
+      <div class="cartes">
+        <div class="carte"><h3>Recherche tolérante</h3><p>Sans se soucier des majuscules ni des accents, sur plusieurs mots. Les meilleurs résultats arrivent en premier.</p></div>
+        <div class="carte"><h3><span class="signe">★</span> Favoris</h3><p>Épingle ce que tu utilises le plus : tes favoris restent en tête de liste.</p></div>
+        <div class="carte"><h3>Récents</h3><p>Les six derniers éléments ouverts sont à un clic, au-dessus des listes.</p></div>
+        <div class="carte"><h3>Tes applications Windows</h3><p>Les raccourcis de ton menu Démarrer, avec leurs icônes, sans doublons ni désinstalleurs.</p></div>
+        <div class="carte"><h3>Tous les services WarLike</h3><p>Hub, Engine, Studio, Library, Radio, Chat et les autres, au même endroit.</p></div>
+        <div class="carte"><h3>Tes propres liens</h3><p>Ajoute tes sites à la liste des services avec un simple fichier <code>services.json</code>.</p></div>
+      </div>
+    </section>
+
+    <section id="raccourcis">
+      <h2>Tout au clavier</h2>
+      <p class="chapeau">La souris reste possible : double-clic pour ouvrir, clic droit pour les favoris et la copie de l'adresse.</p>
+      <table>
+        <thead><tr><th scope="col">Raccourci</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd> ou <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Aller à la recherche</td></tr>
+          <tr><td><kbd>Entrée</kbd></td><td>Ouvrir l'élément sélectionné, ou le premier résultat depuis la recherche</td></tr>
+          <tr><td><kbd>↓</kbd></td><td>Passer de la recherche à la liste</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>D</kbd></td><td>Ajouter ou retirer des favoris</td></tr>
+          <tr><td><kbd>F5</kbd></td><td>Relire les menus Démarrer</td></tr>
+          <tr><td><kbd>Échap</kbd></td><td>Effacer la recherche</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="installer">
+      <h2>Installer</h2>
+      <p class="chapeau">L'installateur contient tout le nécessaire et ne demande pas de droits administrateur.</p>
+      <ol class="etapes">
+        <li><strong>Télécharge</strong> <code>WarLikeOSW-Setup-…-x64.exe</code> depuis la <a href="https://github.com/Motherlode94/WarLike-OSW/releases">page des versions</a>.</li>
+        <li><strong>Lance-le</strong> et suis les étapes. OSW apparaît ensuite dans ton menu Démarrer.</li>
+        <li><strong>Pour le retirer</strong>, passe par « Applications installées » dans les paramètres de Windows.</li>
+      </ol>
+      <div class="encadre">L'installateur n'est pas encore signé : Windows SmartScreen peut afficher un avertissement au premier lancement. Choisis « Informations complémentaires », puis « Exécuter quand même ».</div>
+    </section>
+  </main>
+
+  <footer>
+    WarLike OSW fait partie de l'écosystème <a href="https://warlike-hub.pages.dev/">WarLike</a>. C'est une application Windows, pas un système d'exploitation.
+    · <a href="https://github.com/Motherlode94/WarLike-OSW/issues">Signaler un problème</a>
+  </footer>
+</div>
+</body>
+</html>
