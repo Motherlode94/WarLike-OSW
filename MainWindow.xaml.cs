@@ -232,6 +232,11 @@ public partial class MainWindow : Window
             e.Handled = true;
             await ScanAppsAsync();
         }
+        else if (control && e.Key == Key.U)
+        {
+            new UpdateWindow { Owner = this }.Show();
+            e.Handled = true;
+        }
         else if (e.Key == Key.Escape && Search.Text.Length > 0)
         {
             Search.Clear();
