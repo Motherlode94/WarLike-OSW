@@ -44,6 +44,10 @@ public partial class MainWindow : Window
                 DockPanel.SetDock(controlButton, Dock.Right);
                 header.Children.Insert(1,controlButton);
                 controlButton.Click += (_,_) => new ControlWindow(this).Show();
+                var diagnosticsButton = new Button { Content = "Diagnostics", Margin = new Thickness(8,0,8,0) };
+                DockPanel.SetDock(diagnosticsButton, Dock.Right);
+                header.Children.Insert(1,diagnosticsButton);
+                diagnosticsButton.Click += (_,_) => new DiagnosticsWindow { Owner=this }.Show();
             }
             await ScanAppsAsync();
         };
