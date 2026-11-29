@@ -31,10 +31,18 @@ public partial class MainWindow : Window
         timer.Tick += (_, _) => UpdateClock();
         timer.Start();
         UpdateClock();
+        ControlWindow.Apply(this);
         ApplyFilter();
         Loaded += async (_, _) =>
         {
             Search.Focus();
+            if (Content is Grid grid && grid.Children[0] is DockPanel header)
+            {
+                var controlButton = new Button { Content = "Contrôle", Margin = new Thickness(8,0,8,0) };
+                DockPanel.SetDock(controlButton, Dock.Right);
+                header.Children.Insert(1,controlButton);
+                controlButton.Click += (_,_) => new ControlWindow(this).Show();
+            }
             await ScanAppsAsync();
         };
     }
@@ -197,7 +205,12 @@ public partial class MainWindow : Window
     private async void WindowKeyDown(object sender, KeyEventArgs e)
     {
         bool control = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
-        if (control && (e.Key == Key.F || e.Key == Key.K))
+        if (control && e.Key == Key.E)
+        {
+            new FileWindow { Owner = this }.Show();
+            e.Handled = true;
+        }
+        else if (control && (e.Key == Key.F || e.Key == Key.K))
         {
             Search.Focus();
             Search.SelectAll();
@@ -207,6 +220,11 @@ public partial class MainWindow : Window
         {
             ListBox? list = Services.IsKeyboardFocusWithin ? Services : Installed.IsKeyboardFocusWithin ? Installed : null;
             if (list?.SelectedItem is EntryView item) ToggleFavorite(item);
+            e.Handled = true;
+        }
+        else if (control && e.Key == Key.L)
+        {
+            new ServiceWindow(services) { Owner = this }.Show();
             e.Handled = true;
         }
         else if (e.Key == Key.F5)
