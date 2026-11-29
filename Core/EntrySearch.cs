@@ -4,7 +4,7 @@ using System.Text;
 namespace WarLikeOSW.Core;
 
 /// <summary>Recherche insensible à la casse et aux accents, avec classement.</summary>
-public static class TextSearch
+public static class EntrySearch
 {
     /// <summary>Minuscules, sans accents, apostrophes typographiques unifiées.</summary>
     public static string Normalize(string? text)

@@ -1,3 +1,4 @@
+using System.IO;
 namespace WarLikeOSW.Core;
 
 /// <summary>Recense les raccourcis d'applications des menus Démarrer.</summary>
@@ -18,7 +19,7 @@ public static class StartMenuScanner
 
     public static bool IsNoise(string name)
     {
-        string normalized = TextSearch.Normalize(name);
+        string normalized = EntrySearch.Normalize(name);
         return Noise.Any(word => normalized.Contains(word, StringComparison.Ordinal));
     }
 
@@ -46,7 +47,7 @@ public static class StartMenuScanner
                     if (!IsShortcut(path)) continue;
                     string name = Path.GetFileNameWithoutExtension(path);
                     if (name.Length == 0 || IsNoise(name)) continue;
-                    byName.TryAdd(TextSearch.Normalize(name), new Entry(name, Describe(root, path), path));
+                    byName.TryAdd(EntrySearch.Normalize(name), new Entry(name, Describe(root, path), path));
                 }
             }
             catch (IOException) { }
@@ -54,7 +55,7 @@ public static class StartMenuScanner
         }
 
         return byName.Values
-            .OrderBy(e => TextSearch.Normalize(e.Name), StringComparer.Ordinal)
+            .OrderBy(e => EntrySearch.Normalize(e.Name), StringComparer.Ordinal)
             .ToList();
     }
 

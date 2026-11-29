@@ -8,24 +8,24 @@ void Check(string name, bool ok)
 }
 
 // --- Recherche ---
-Check("normalise accents et casse", TextSearch.Normalize("  Modélisation ") == "modelisation");
-Check("normalise apostrophe typographique", TextSearch.Normalize("l’écosystème") == "l'ecosystème".Replace("è", "e"));
-Check("recherche vide accepte tout", TextSearch.Score("", "WarLike Hub") > 0);
-Check("recherche sans accent trouve l'accent", TextSearch.Score("modelisation", "Outil", "Modélisation") > 0);
-Check("recherche avec accent trouve sans accent", TextSearch.Score("éngine", "WarLike Engine") > 0);
-Check("tous les mots sont exigés", TextSearch.Score("warlike zzz", "WarLike Hub") == 0);
-Check("mots dans le désordre", TextSearch.Score("hub warlike", "WarLike Hub") > 0);
-Check("début de nom > début de mot", TextSearch.Score("stu", "Studio One") > TextSearch.Score("stu", "WarLike Studio"));
-Check("début de mot > milieu de mot", TextSearch.Score("eng", "WarLike Engine") > TextSearch.Score("eng", "Challenge"));
-Check("nom > description", TextSearch.Score("jeux", "Jeux") > TextSearch.Score("jeux", "Engine", "Création de jeux"));
+Check("normalise accents et casse", EntrySearch.Normalize("  Modélisation ") == "modelisation");
+Check("normalise apostrophe typographique", EntrySearch.Normalize("l’écosystème") == "l'ecosystème".Replace("è", "e"));
+Check("recherche vide accepte tout", EntrySearch.Score("", "WarLike Hub") > 0);
+Check("recherche sans accent trouve l'accent", EntrySearch.Score("modelisation", "Outil", "Modélisation") > 0);
+Check("recherche avec accent trouve sans accent", EntrySearch.Score("éngine", "WarLike Engine") > 0);
+Check("tous les mots sont exigés", EntrySearch.Score("warlike zzz", "WarLike Hub") == 0);
+Check("mots dans le désordre", EntrySearch.Score("hub warlike", "WarLike Hub") > 0);
+Check("début de nom > début de mot", EntrySearch.Score("stu", "Studio One") > EntrySearch.Score("stu", "WarLike Studio"));
+Check("début de mot > milieu de mot", EntrySearch.Score("eng", "WarLike Engine") > EntrySearch.Score("eng", "Challenge"));
+Check("nom > description", EntrySearch.Score("jeux", "Jeux") > EntrySearch.Score("jeux", "Engine", "Création de jeux"));
 
 var sample = new List<Entry>
 {
     new("Zeta", "", "z"), new("Alpha", "", "a"), new("Beta", "contient alpha", "b")
 };
-var filtered = TextSearch.Filter(sample, "alpha", t => false);
+var filtered = EntrySearch.Filter(sample, "alpha", t => false);
 Check("filtre : meilleure correspondance d'abord", filtered.Count == 2 && filtered[0].Name == "Alpha" && filtered[1].Name == "Beta");
-var withFavorite = TextSearch.Filter(sample, "", t => t == "z");
+var withFavorite = EntrySearch.Filter(sample, "", t => t == "z");
 Check("filtre : favoris en tête", withFavorite[0].Name == "Zeta" && withFavorite[0].Star == "★" && withFavorite[1].Name == "Alpha");
 
 // --- Catalogue ---

@@ -77,8 +77,8 @@ public partial class MainWindow : Window
         string term = Search.Text;
         SearchHint.Visibility = term.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        List<EntryView> shownServices = TextSearch.Filter(services, term, state.IsFavorite);
-        List<EntryView> shownApps = TextSearch.Filter(installed, term, state.IsFavorite);
+        List<EntryView> shownServices = EntrySearch.Filter(services, term, state.IsFavorite);
+        List<EntryView> shownApps = EntrySearch.Filter(installed, term, state.IsFavorite);
         Services.ItemsSource = shownServices;
         Installed.ItemsSource = shownApps;
 
