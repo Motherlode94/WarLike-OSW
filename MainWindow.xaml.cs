@@ -58,6 +58,7 @@ public partial class MainWindow : Window
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu)
             };
             installed = await Task.Run(() => StartMenuScanner.Scan(roots));
+            IconConverter.ClearCache();
         }
         catch (Exception)
         {

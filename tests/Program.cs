@@ -28,6 +28,11 @@ Check("filtre : meilleure correspondance d'abord", filtered.Count == 2 && filter
 var withFavorite = EntrySearch.Filter(sample, "", t => t == "z");
 Check("filtre : favoris en tête", withFavorite[0].Name == "Zeta" && withFavorite[0].Star == "★" && withFavorite[1].Name == "Alpha");
 
+Check("initiale : mot distinctif", new EntryView(new Entry("WarLike Hub", "", "x"), false).Initial == "H");
+Check("initiale : nom seul", new EntryView(new Entry("warlike", "", "x"), false).Initial == "W");
+Check("initiale : accent et ponctuation", new EntryView(new Entry("  (échecs)", "", "x"), false).Initial == "É");
+Check("initiale : aucun caractère utile", new EntryView(new Entry("--", "", "x"), false).Initial == "•");
+
 // --- Catalogue ---
 Check("catalogue : toutes les adresses sont valides", ServiceCatalog.Default.All(e => ServiceCatalog.IsWebUrl(e.Target)));
 Check("catalogue : pas d'adresse en double", ServiceCatalog.Default.Select(e => e.Target).Distinct().Count() == ServiceCatalog.Default.Count);

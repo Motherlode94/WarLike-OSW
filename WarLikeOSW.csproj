@@ -7,7 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>WarLikeOSW</AssemblyName>
     <RootNamespace>WarLikeOSW</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
+    <ApplicationIcon>Assets\osw.ico</ApplicationIcon>
+    <Product>WarLike OSW</Product>
+    <Company>WarLike</Company>
   </PropertyGroup>
   <ItemGroup>
     <!-- Le projet de tests a son propre .csproj : ses fichiers ne font pas partie de l'application. -->

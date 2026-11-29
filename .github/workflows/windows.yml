@@ -1,22 +1,99 @@
 name: Windows build
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      # Facultatifs : certificat de signature de code (voir README, « Signature »).
+      SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+      SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+
       - name: Tests de la logique
         run: dotnet run --project tests/WarLikeOSW.Tests.csproj -c Release
-      - name: Publication
+
+      - name: Version
+        shell: pwsh
+        run: |
+          $version = (Select-Xml -Path WarLikeOSW.csproj -XPath '//Version').Node.InnerText
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Le tag $env:GITHUB_REF_NAME ne correspond pas à la version $version du projet."
+          }
+          "OSW_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Publication (version légère, runtime .NET requis)
         run: dotnet publish WarLikeOSW.csproj -c Release -r win-x64 --self-contained false -o publish
+
+      - name: Publication (version autonome pour l'installateur)
+        run: dotnet publish WarLikeOSW.csproj -c Release -r win-x64 --self-contained true -o publish-installer
+
+      - name: Signature de l'application
+        if: env.SIGN_PFX_BASE64 != ''
+        shell: pwsh
+        run: ./scripts/sign.ps1 -Files publish/WarLikeOSW.exe, publish/WarLikeOSW.dll, publish-installer/WarLikeOSW.exe, publish-installer/WarLikeOSW.dll
+
+      - name: Installateur
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc "/DAppVersion=$env:OSW_VERSION" installer\WarLikeOSW.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC a échoué (code $LASTEXITCODE)." }
+
+      - name: Signature de l'installateur
+        if: env.SIGN_PFX_BASE64 != ''
+        shell: pwsh
+        run: ./scripts/sign.ps1 -Files (Get-ChildItem dist/*.exe).FullName
+
+      - name: Installation silencieuse
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*.exe | Select-Object -First 1).FullName
+          $run = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install.log' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "L'installateur a échoué (code $($run.ExitCode))." }
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\WarLike OSW\WarLikeOSW.exe'
+          if (-not (Test-Path $exe)) { throw "Application introuvable après installation : $exe" }
+          "OSW_INSTALLED_EXE=$exe" >> $env:GITHUB_ENV
+
+      - name: Test de l'interface (application installée)
+        shell: powershell
+        run: ./tests/smoke.ps1 -Exe $env:OSW_INSTALLED_EXE -Screenshot smoke.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture-test-interface
+          path: |
+            smoke*.png
+            install.log
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: WarLike-OSW-Windows-x64
           path: publish/
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WarLike-OSW-Installateur
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Release GitHub
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*.exe).FullName --title "WarLike OSW $env:OSW_VERSION" --generate-notes
