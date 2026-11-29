@@ -27,6 +27,7 @@ public partial class MainWindow : Window
         state = UserState.Load(UserState.DefaultPath);
         InitializeComponent();
         ready = true;
+        InstallTaskManager();
         timer.Tick += (_, _) => UpdateClock();
         timer.Start();
         UpdateClock();
@@ -36,6 +37,17 @@ public partial class MainWindow : Window
             Search.Focus();
             await ScanAppsAsync();
         };
+    }
+
+    private void InstallTaskManager()
+    {
+        if (Content is Grid grid && grid.Children[0] is DockPanel header)
+        {
+            var button = new Button { Content = "Fenêtres", Margin = new Thickness(8,0,8,0) };
+            DockPanel.SetDock(button, Dock.Right);
+            header.Children.Insert(1,button);
+            button.Click += (_,_) => new TaskWindow { Owner=this }.Show();
+        }
     }
 
     private void UpdateClock() => Clock.Text = DateTime.Now.ToString("dddd d MMMM  ·  HH:mm");
