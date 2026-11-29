@@ -10,6 +10,16 @@ internal sealed class ControlWindow : Window
     private sealed record Preferences(bool Topmost=false, string Accent="Forest");
     private static readonly string PathName=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"WarLikeOSW","preferences.json");
     private static Preferences Read(){try{return JsonSerializer.Deserialize<Preferences>(File.ReadAllText(PathName))??new();}catch{return new();}}
+    private static void Save(Preferences preferences)
+    {
+        string temporary = PathName + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporary, JsonSerializer.Serialize(preferences));
+            File.Move(temporary, PathName, true);
+        }
+        finally { try { File.Delete(temporary); } catch (IOException) {} catch (UnauthorizedAccessException) {} }
+    }
     internal static void Apply(Window window)
     {
         var p=Read(); Apply(window,p);
@@ -29,7 +39,7 @@ internal sealed class ControlWindow : Window
         var status=new TextBlock{TextWrapping=TextWrapping.Wrap};
         void Add(string label,Action action){var b=new Button{Content=label,Padding=new Thickness(8),Margin=new Thickness(0,0,0,8)};b.Click+=(_,_)=>action();panel.Children.Add(b);}
         panel.Children.Add(top);panel.Children.Add(new TextBlock{Text="Fond du workspace"});panel.Children.Add(colors);
-        Add("Appliquer et enregistrer",()=>{try{var next=new Preferences(top.IsChecked==true,colors.SelectedItem as string??"Forest");Directory.CreateDirectory(Path.GetDirectoryName(PathName)!);File.WriteAllText(PathName,JsonSerializer.Serialize(next));Apply(owner,next);status.Text="Préférences enregistrées.";}catch(Exception e){status.Text=e.Message;}});
+        Add("Appliquer et enregistrer",()=>{try{var next=new Preferences(top.IsChecked==true,colors.SelectedItem as string??"Forest");Directory.CreateDirectory(Path.GetDirectoryName(PathName)!);Save(next);Apply(owner,next);status.Text="Préférences enregistrées.";}catch(Exception e){status.Text=e.Message;}});
         foreach(var item in new[]{("Affichage","ms-settings:display"),("Son","ms-settings:sound"),("Réseau","ms-settings:network"),("Applications","ms-settings:appsfeatures")})
             Add(item.Item1,()=>{try{Process.Start(new ProcessStartInfo(item.Item2){UseShellExecute=true});}catch(Exception e){status.Text=e.Message;}});
         panel.Children.Add(status);Content=new ScrollViewer{Content=panel};
