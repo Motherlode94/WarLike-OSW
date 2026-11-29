@@ -6,3 +6,5 @@ dist/
 publish-installer/
 smoke*.png
 install.log
+.wrangler/
+node_modules/

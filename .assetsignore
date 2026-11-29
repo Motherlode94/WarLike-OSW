@@ -1,0 +1,4 @@
+# Tout est exclu du site, sauf la page de présentation et son icône.
+*
+!index.html
+!osw.png

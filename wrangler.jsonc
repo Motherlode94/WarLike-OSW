@@ -1,0 +1,9 @@
+// Configuration Cloudflare Workers : sert la page de présentation (index.html) comme site statique.
+// Seuls les fichiers autorisés dans .assetsignore sont envoyés, pas le code source de l'application.
+{
+  "name": "warlike-osw",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./"
+  }
+}

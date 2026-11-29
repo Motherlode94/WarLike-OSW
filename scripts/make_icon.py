@@ -1,4 +1,4 @@
-"""Génère Assets/osw.ico et Assets/osw.png (icône de l'application).
+"""Génère Assets/osw.ico et osw.png (icône de l'application).
 
 Usage : python scripts/make_icon.py   (nécessite Pillow)
 Le motif : quatre tuiles d'un lanceur, dont une dorée pour les favoris.
@@ -37,8 +37,8 @@ def main() -> None:
     assets.mkdir(exist_ok=True)
     sizes = [16, 24, 32, 48, 64, 128, 256]
     draw(256).save(assets / "osw.ico", format="ICO", sizes=[(n, n) for n in sizes])
-    draw(256).save(assets / "osw.png", format="PNG", optimize=True)
-    print("écrit :", assets / "osw.ico", assets / "osw.png")
+    draw(256).save(assets.parent / "osw.png", format="PNG", optimize=True)  # pour la page web
+    print("écrit :", assets / "osw.ico", assets.parent / "osw.png")
 
 
 if __name__ == "__main__":
