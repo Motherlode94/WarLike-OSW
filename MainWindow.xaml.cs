@@ -30,10 +30,18 @@ public partial class MainWindow : Window
         timer.Tick += (_, _) => UpdateClock();
         timer.Start();
         UpdateClock();
+        ControlWindow.Apply(this);
         ApplyFilter();
         Loaded += async (_, _) =>
         {
             Search.Focus();
+            if (Content is Grid grid && grid.Children[0] is DockPanel header)
+            {
+                var controlButton = new Button { Content = "Contrôle", Margin = new Thickness(8,0,8,0) };
+                DockPanel.SetDock(controlButton, Dock.Right);
+                header.Children.Insert(1,controlButton);
+                controlButton.Click += (_,_) => new ControlWindow(this).Show();
+            }
             await ScanAppsAsync();
         };
     }
