@@ -28,6 +28,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         ready = true;
         InstallTaskManager();
+        InstallWorkspaceToolbar();
+        Closed += (_, _) => timer.Stop();
         timer.Tick += (_, _) => UpdateClock();
         timer.Start();
         UpdateClock();
@@ -45,6 +47,23 @@ public partial class MainWindow : Window
             }
             await ScanAppsAsync();
         };
+    }
+
+    private void InstallWorkspaceToolbar()
+    {
+        if (Content is not Grid grid) return;
+        var bar = new WrapPanel { Margin = new Thickness(0,0,0,12) };
+        void Add(string label, string shortcut, Action action)
+        {
+            var button = new Button { Content=label, ToolTip=shortcut };
+            button.Click += (_,_) => action();
+            bar.Children.Add(button);
+        }
+        Add("Fichiers", "Ctrl+E", () => new FileWindow { Owner=this }.Show());
+        Add("Applications", "Ctrl+L", () => new ServiceWindow(services) { Owner=this }.Show());
+        Add("Mises à jour", "Ctrl+U", () => new UpdateWindow { Owner=this }.Show());
+        if (grid.Children.OfType<StackPanel>().FirstOrDefault(p=>Grid.GetRow(p)==1) is { } intro)
+            intro.Children.Add(bar);
     }
 
     private void InstallTaskManager()
