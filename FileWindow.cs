@@ -11,6 +11,8 @@ internal sealed class FileWindow : Window
     private readonly TextBlock status=new(){TextWrapping=TextWrapping.Wrap};
     private string current="";
     private int generation;
+    private readonly Stack<string> history = new();
+    private bool navigatingBack;
     public FileWindow()
     {
         Title="Explorateur de fichiers"; Width=750; Height=500;
@@ -19,8 +21,9 @@ internal sealed class FileWindow : Window
         void Add(string label,Action action){var b=new Button{Content=label,Margin=new Thickness(3),Padding=new Thickness(8)};b.Click+=(_,_)=>action();tools.Children.Add(b);}
         Add("Documents",()=>Navigate(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)));
         Add("Bureau",()=>Navigate(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)));
+        Add("Retour",()=>{if(history.Count>0){navigatingBack=true;Navigate(history.Peek());}});
         Add("Parent",()=>{if(current.Length>0 && Directory.GetParent(current) is {} parent)Navigate(parent.FullName);});
-        Add("Aller",()=>Navigate(address.Text)); Add("Actualiser",()=>Navigate(current)); Add("Ouvrir",Open);
+        Add("Aller",()=>Navigate(address.Text)); Add("Actualiser",()=>Navigate(current)); Add("Afficher dans Explorer",Open); Add("Copier le chemin",()=>{if(list.SelectedItem is Item item){try{Clipboard.SetText(item.Path);status.Text="Chemin copié.";}catch(Exception e){status.Text=e.Message;}}});
         DockPanel.SetDock(address,Dock.Top);root.Children.Add(address);DockPanel.SetDock(status,Dock.Bottom);root.Children.Add(status);root.Children.Add(list);Content=root;
         list.MouseDoubleClick+=(_,_)=>Open();
         address.KeyDown+=(_,e)=>{if(e.Key==System.Windows.Input.Key.Enter)Navigate(address.Text);};
@@ -30,11 +33,14 @@ internal sealed class FileWindow : Window
     private async void Navigate(string path)
     {
         int request=++generation;
+        bool back=navigatingBack; navigatingBack=false;
         try{
             if(!System.IO.Path.IsPathFullyQualified(path))throw new IOException("Chemin absolu requis.");
             path=System.IO.Path.GetFullPath(path);
             var items=await Task.Run(()=>Directory.EnumerateFileSystemEntries(path).Take(5001).Select(p=>new Item(p,Directory.Exists(p))).OrderByDescending(i=>i.Directory).ThenBy(i=>i.Path,StringComparer.CurrentCultureIgnoreCase).ToList());
             if(request!=generation)return;
+            if(back){if(history.Count>0 && history.Peek()==path)history.Pop();}
+            else if(current.Length>0 && !string.Equals(current,path,StringComparison.OrdinalIgnoreCase))history.Push(current);
             current=path;address.Text=path;list.ItemsSource=items.Take(5000).ToList();status.Text=items.Count>5000?"Affichage limité à 5 000 éléments.":$"{items.Count} éléments";
         }catch(Exception e){if(request==generation)status.Text=e.Message;}
     }
