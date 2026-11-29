@@ -1,17 +1,139 @@
-<Window x:Class="WarLikeOSW.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="WarLike OSW" Width="1180" Height="760" MinWidth="740" MinHeight="500" Background="#17211B" Foreground="#F8FBF1" WindowStartupLocation="CenterScreen">
+<Window x:Class="WarLikeOSW.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WarLike OSW" Width="1180" Height="760" MinWidth="740" MinHeight="500"
+        Background="#17211B" Foreground="#F8FBF1" WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="WindowKeyDown">
  <Window.Resources>
-  <Style TargetType="Button"><Setter Property="Padding" Value="14,9"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Background" Value="#37463D"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/></Style>
-  <Style TargetType="TextBox"><Setter Property="Padding" Value="12"/><Setter Property="Background" Value="#233027"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#596A5C"/><Setter Property="CaretBrush" Value="White"/></Style>
+  <Style TargetType="Button">
+   <Setter Property="Padding" Value="14,9"/>
+   <Setter Property="Margin" Value="0,0,8,8"/>
+   <Setter Property="Background" Value="#37463D"/>
+   <Setter Property="Foreground" Value="#FFFFFF"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Padding" Value="12"/>
+   <Setter Property="Background" Value="#233027"/>
+   <Setter Property="Foreground" Value="#FFFFFF"/>
+   <Setter Property="BorderBrush" Value="#596A5C"/>
+   <Setter Property="CaretBrush" Value="White"/>
+  </Style>
+  <DataTemplate x:Key="EntryTemplate">
+   <DockPanel Margin="8,7">
+    <TextBlock DockPanel.Dock="Right" Text="{Binding Star}" Foreground="#E8C66A" FontSize="17" VerticalAlignment="Center" Margin="10,0,2,0"/>
+    <StackPanel>
+     <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding Description}" Foreground="#D4DCCA" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+    </StackPanel>
+   </DockPanel>
+  </DataTemplate>
  </Window.Resources>
  <Grid Margin="26">
-  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel><TextBlock Text="WARLIKE  /  OSW" FontSize="19" FontWeight="Bold" Foreground="#C5C5A9"/><TextBlock x:Name="Clock" DockPanel.Dock="Right" HorizontalAlignment="Right" Foreground="#D4DCCA" FontSize="15"/></DockPanel>
-  <StackPanel Grid.Row="1" Margin="0,30,0,18"><Border Background="#214338" BorderBrush="#83BBA6" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,15"><StackPanel><TextBlock Text="✦  Mises à jour en cours" FontSize="14" FontWeight="Bold" Foreground="#E8FFF3"/><TextBlock Text="WarLike évolue : améliorations et nouvelles fonctionnalités. Les applications restent accessibles." TextWrapping="Wrap" Foreground="#D9F1E5" FontSize="12" Margin="0,3,0,0"/></StackPanel></Border><TextBlock Text="Ton espace WarLike" FontSize="36" FontWeight="Bold"/><TextBlock Text="Tes services et applications Windows, réunis au même endroit." Foreground="#D4DCCA" FontSize="15"/></StackPanel>
-  <Grid Grid.Row="2" Margin="0,0,0,20"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="Search" TextChanged="SearchChanged" ToolTip="Rechercher un service ou une application"/><Button Grid.Column="1" Margin="10,0,0,0" Content="Actualiser les applications" Click="RefreshApps"/></Grid>
-  <Grid Grid.Row="3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-   <DockPanel><TextBlock DockPanel.Dock="Top" Text="SERVICES WARLIKE" FontWeight="Bold" Foreground="#C5C5A9" Margin="0,0,0,10"/><ListBox x:Name="Services" Background="#233027" Foreground="White" BorderThickness="0" MouseDoubleClick="OpenService"><ListBox.ItemTemplate><DataTemplate><StackPanel Margin="10"><TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="16"/><TextBlock Text="{Binding Description}" Foreground="#D4DCCA" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox></DockPanel>
-   <DockPanel Grid.Column="2"><TextBlock DockPanel.Dock="Top" Text="APPLICATIONS WINDOWS" FontWeight="Bold" Foreground="#C5C5A9" Margin="0,0,0,10"/><ListBox x:Name="Installed" Background="#233027" Foreground="White" BorderThickness="0" DisplayMemberPath="Name" MouseDoubleClick="OpenInstalled" Padding="10"/></DockPanel>
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+
+  <DockPanel>
+   <TextBlock x:Name="Clock" DockPanel.Dock="Right" Foreground="#D4DCCA" FontSize="15"/>
+   <TextBlock Text="WARLIKE  /  OSW" FontSize="19" FontWeight="Bold" Foreground="#C5C5A9"/>
+  </DockPanel>
+
+  <StackPanel Grid.Row="1" Margin="0,30,0,18">
+   <Border Background="#214338" BorderBrush="#83BBA6" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,15">
+    <StackPanel>
+     <TextBlock Text="✦  Mises à jour en cours" FontSize="14" FontWeight="Bold" Foreground="#E8FFF3"/>
+     <TextBlock Text="WarLike évolue : améliorations et nouvelles fonctionnalités. Les applications restent accessibles." TextWrapping="Wrap" Foreground="#D9F1E5" FontSize="12" Margin="0,3,0,0"/>
+    </StackPanel>
+   </Border>
+   <TextBlock Text="Ton espace WarLike" FontSize="36" FontWeight="Bold"/>
+   <TextBlock Text="Tes services et applications Windows, réunis au même endroit." Foreground="#D4DCCA" FontSize="15"/>
+  </StackPanel>
+
+  <Grid Grid.Row="2" Margin="0,0,0,14">
+   <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="*"/>
+    <ColumnDefinition Width="Auto"/>
+   </Grid.ColumnDefinitions>
+   <TextBox x:Name="Search" TextChanged="SearchChanged" PreviewKeyDown="SearchKeyDown"
+            AutomationProperties.Name="Rechercher un service ou une application"
+            ToolTip="Rechercher un service ou une application (Ctrl+F)"/>
+   <TextBlock x:Name="SearchHint" Text="Rechercher…  (Ctrl+F)" Foreground="#8FA093" Margin="15,0,0,0"
+              VerticalAlignment="Center" IsHitTestVisible="False"/>
+   <Button x:Name="RefreshButton" Grid.Column="1" Margin="10,0,0,0" Content="Actualiser les applications"
+           ToolTip="Relire les menus Démarrer (F5)" Click="RefreshApps"/>
   </Grid>
-  <TextBlock Grid.Row="4" Margin="0,16,0,0" TextWrapping="Wrap" Foreground="#D4DCCA" Text="Double-clique sur un élément pour l’ouvrir. OSW est une application Windows et ne remplace pas Windows."/>
+
+  <DockPanel x:Name="RecentsPanel" Grid.Row="3" Margin="0,0,0,8" Visibility="Collapsed">
+   <TextBlock DockPanel.Dock="Left" Text="RÉCENTS" FontWeight="Bold" Foreground="#C5C5A9" VerticalAlignment="Top" Margin="0,9,14,0"/>
+   <ItemsControl x:Name="RecentsList" IsTabStop="False">
+    <ItemsControl.ItemsPanel>
+     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+     <DataTemplate>
+      <Button Content="{Binding Name}" Tag="{Binding Target}" ToolTip="{Binding Description}" Click="OpenRecent"/>
+     </DataTemplate>
+    </ItemsControl.ItemTemplate>
+   </ItemsControl>
+  </DockPanel>
+
+  <Grid Grid.Row="4">
+   <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="*"/>
+    <ColumnDefinition Width="16"/>
+    <ColumnDefinition Width="*"/>
+   </Grid.ColumnDefinitions>
+
+   <DockPanel>
+    <TextBlock x:Name="ServicesTitle" DockPanel.Dock="Top" Text="SERVICES WARLIKE" FontWeight="Bold" Foreground="#C5C5A9" Margin="0,0,0,10"/>
+    <Grid>
+     <ListBox x:Name="Services" Background="#233027" Foreground="White" BorderThickness="0"
+              ItemTemplate="{StaticResource EntryTemplate}" HorizontalContentAlignment="Stretch"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+              AutomationProperties.Name="Services WarLike"
+              MouseDoubleClick="ListDoubleClick" KeyDown="ListKeyDown">
+      <ListBox.ContextMenu>
+       <ContextMenu>
+        <MenuItem Header="Ouvrir" InputGestureText="Entrée" Click="MenuOpen"/>
+        <MenuItem Header="Ajouter ou retirer des favoris" InputGestureText="Ctrl+D" Click="MenuFavorite"/>
+        <MenuItem Header="Copier l’adresse" Click="MenuCopy"/>
+       </ContextMenu>
+      </ListBox.ContextMenu>
+     </ListBox>
+     <TextBlock x:Name="ServicesEmpty" Text="Aucun service ne correspond." Foreground="#8FA093"
+                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+    </Grid>
+   </DockPanel>
+
+   <DockPanel Grid.Column="2">
+    <TextBlock x:Name="InstalledTitle" DockPanel.Dock="Top" Text="APPLICATIONS WINDOWS" FontWeight="Bold" Foreground="#C5C5A9" Margin="0,0,0,10"/>
+    <Grid>
+     <ListBox x:Name="Installed" Background="#233027" Foreground="White" BorderThickness="0"
+              ItemTemplate="{StaticResource EntryTemplate}" HorizontalContentAlignment="Stretch"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+              AutomationProperties.Name="Applications Windows"
+              MouseDoubleClick="ListDoubleClick" KeyDown="ListKeyDown">
+      <ListBox.ContextMenu>
+       <ContextMenu>
+        <MenuItem Header="Ouvrir" InputGestureText="Entrée" Click="MenuOpen"/>
+        <MenuItem Header="Ajouter ou retirer des favoris" InputGestureText="Ctrl+D" Click="MenuFavorite"/>
+        <MenuItem Header="Copier le chemin" Click="MenuCopy"/>
+       </ContextMenu>
+      </ListBox.ContextMenu>
+     </ListBox>
+     <TextBlock x:Name="InstalledEmpty" Text="Aucune application ne correspond." Foreground="#8FA093"
+                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+    </Grid>
+   </DockPanel>
+  </Grid>
+
+  <TextBlock x:Name="Status" Grid.Row="5" Margin="0,16,0,0" TextWrapping="Wrap" Foreground="#D4DCCA"/>
  </Grid>
 </Window>
