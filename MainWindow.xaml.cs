@@ -222,6 +222,11 @@ public partial class MainWindow : Window
             if (list?.SelectedItem is EntryView item) ToggleFavorite(item);
             e.Handled = true;
         }
+        else if (control && e.Key == Key.L)
+        {
+            new ServiceWindow(services) { Owner = this }.Show();
+            e.Handled = true;
+        }
         else if (e.Key == Key.F5)
         {
             e.Handled = true;
