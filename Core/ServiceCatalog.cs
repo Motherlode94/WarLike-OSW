@@ -10,6 +10,12 @@ public static class ServiceCatalog
 
     public static readonly IReadOnlyList<Entry> Default = new List<Entry>
     {
+        new("WarLike Heart", "Assistant et intelligence", "https://warlike-heart.pages.dev/"),
+        new("WarLike Academy", "Formation", "https://warlike-academy.pages.dev/"),
+        new("WarLike Business", "Gestion professionnelle", "https://warlike-business.pages.dev/"),
+        new("WarLike Records", "Label musical", "https://warlike-records.pages.dev/"),
+        new("WarLike Ebook", "Bibliothèque numérique", "https://warlike-ebook.pages.dev/"),
+        new("WarLike Rig Studio", "Rigging et animation", "https://warlike-rig-studio.pages.dev/"),
         new("WarLike Hub", "Portail de l’écosystème", "https://warlike-hub.pages.dev/"),
         new("WarLike Engine", "Création de jeux", "https://warlike-engine.pages.dev/"),
         new("WarLike Studio", "Production musicale", "https://warlike-studio.pages.dev/"),
