@@ -59,6 +59,7 @@ public partial class MainWindow : Window
             button.Click += (_,_) => action();
             bar.Children.Add(button);
         }
+        Add("Bureau", "Raccourcis épinglés", () => new DesktopWindow(services.Concat(installed), Open) { Owner=this }.Show());
         Add("Fichiers", "Ctrl+E", () => new FileWindow { Owner=this }.Show());
         Add("Applications", "Ctrl+L", () => new ServiceWindow(services) { Owner=this }.Show());
         Add("Mises à jour", "Ctrl+U", () => new UpdateWindow { Owner=this }.Show());
