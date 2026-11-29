@@ -197,7 +197,12 @@ public partial class MainWindow : Window
     private async void WindowKeyDown(object sender, KeyEventArgs e)
     {
         bool control = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
-        if (control && (e.Key == Key.F || e.Key == Key.K))
+        if (control && e.Key == Key.E)
+        {
+            new FileWindow { Owner = this }.Show();
+            e.Handled = true;
+        }
+        else if (control && (e.Key == Key.F || e.Key == Key.K))
         {
             Search.Focus();
             Search.SelectAll();
