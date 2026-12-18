@@ -1,0 +1,6 @@
+# Page de présentation de WarLike OSW : aucun script, aucune ressource d'un autre site.
+# 'unsafe-inline' ne concerne que les styles, écrits dans la page.
+/*
+  Content-Security-Policy: default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

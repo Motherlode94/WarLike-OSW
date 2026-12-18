@@ -94,3 +94,7 @@ L'interface est testée sur Windows par `tests/smoke.ps1` : le script lance l'ap
 ## Reste à faire
 
 Obtenir un certificat de signature, et étendre le test de l'interface aux favoris et aux raccourcis clavier.
+
+## Page de présentation et politique de sécurité
+
+La page `index.html` est servie avec la politique de `_headers` : aucun script, rien d'un autre site. La version de l'application est celle de `WarLikeOSW.csproj` (`<Version>`).

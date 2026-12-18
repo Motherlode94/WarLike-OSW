@@ -2,3 +2,5 @@
 *
 !index.html
 !osw.png
+# Lu par Cloudflare pour poser les en-têtes de sécurité de la page.
+!_headers
